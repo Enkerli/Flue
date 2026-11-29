@@ -49,9 +49,10 @@ if (/<script[^>]*type="module"/.test(html)) throw new Error("module script remai
 const prelude = `<script>
 window.addEventListener("error", function (e) {
   var d = document.createElement("pre");
-  d.style.cssText = "position:fixed;inset:8px;z-index:99999;background:#300;color:#fcc;padding:12px;overflow:auto;font:12px monospace;white-space:pre-wrap";
-  d.textContent = "UI error: " + e.message + "\\n" + (e.filename || "") + ":" + (e.lineno || "") +
+  d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;max-height:40vh;z-index:99999;background:#300;color:#fcc;padding:12px;overflow:auto;font:12px monospace;white-space:pre-wrap;cursor:pointer";
+  d.textContent = "UI error (click to close; the plugin keeps running): " + e.message + "\\n" + (e.filename || "") + ":" + (e.lineno || "") +
     (e.error && e.error.stack ? "\\n" + e.error.stack.slice(0, 600) : "");
+  d.addEventListener("click", function () { d.remove(); });
   document.body ? document.body.appendChild(d) : addEventListener("DOMContentLoaded", function(){ document.body.appendChild(d); });
   try { window.__JUCE__ && window.__JUCE__.backend.emitEvent("log", { level: "error", msg: e.message }); } catch (_) {}
 });

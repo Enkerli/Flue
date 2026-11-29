@@ -58,7 +58,10 @@ branch builds). Validation ladder:
 4. `swift tests/au-panel-check.swift`: the AU's own panel in its WKWebView, played in real time
    (handshake, live readouts, flub analysis, page change → saved state, restored state → page;
    snapshot in `build/panel.png`).
-5. Logic (MIDI FX slot) and Bitwig (note FX), playing the controller.
+5. `swift tests/au-learn-check.swift`: Learn bite in the panel, with bite bend played in: two
+   overlapping runs (which once crashed the page and learned a rest with no travel) and a run
+   with no movement (refused, nothing changed).
+6. Logic (MIDI FX slot) and Bitwig (note FX), playing the controller.
    `swift tests/midi-phrase-source.swift` makes a virtual source, "Flue test phrase", that plays a
    Diosynth-like phrase, for a host check with no controller at hand. In Logic, the strip needs an
    instrument after Flue (an empty strip isn't processed).

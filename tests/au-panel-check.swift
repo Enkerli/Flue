@@ -116,7 +116,8 @@ func phase1() {
         let s = v as? String ?? ""
         print("page after 7 s of play:", s)
         if !s.contains("\"ch\":\"5\"") { fail("the page should show the Diosynth preset (channel 5)") }
-        if s.contains("Out: 0.0 of 127") || s.contains(" 0 msg/s") { fail("no live breath readout") }
+        // (not the breath value itself: at any one moment the phrase may be in its silent gap between swells)
+        if s.contains(" 0 msg/s") || !s.contains("msg/s out") { fail("no live readout from the plugin") }
         if !s.contains("legato changes") { fail("no flub analysis") }
         let c = config()
         print("saved state: flue \(state()["flue"] ?? "?"), \(c.count) config keys, sourceChannel \(c["sourceChannel"] ?? "?")")
