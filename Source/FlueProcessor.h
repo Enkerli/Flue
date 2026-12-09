@@ -47,15 +47,24 @@ public:
         commands.finishedWrite (1);
     }
 
-    /** The page's config (JSON), from the panel. Saved as the plugin's state. */
-    void setConfigJson (const juce::var& config)
+    /**
+     * The page's config (JSON), from the panel. Saved as the plugin's state. A change from the panel
+     * tells the host (message thread), so it marks the project changed and saves it; a host restoring
+     * state (notifyHost false) doesn't, and neither does the panel resending what is already there.
+     */
+    void setConfigJson (const juce::var& config, bool notifyHost = true)
     {
         const auto c = flue::toWind (config);
+        const auto json = juce::JSON::toString (config, true);
+        bool changed;
         {
             const juce::ScopedLock sl (stateLock);
-            configJson = juce::JSON::toString (config, true);
+            changed = json != configJson;
+            configJson = json;
         }
         push (Cmd::config, &c);
+        if (changed && notifyHost)
+            updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
     }
 
     juce::String getConfigJson() const
@@ -78,7 +87,7 @@ public:
         const auto config = state.getProperty ("config", juce::var());
         if (! config.isObject())
             return;
-        setConfigJson (config);
+        setConfigJson (config, false);
         stateVersion.fetch_add (1);              // an open panel shows it
     }
 
