@@ -35,15 +35,28 @@ public:
 
     void push (Cmd kind, const wind_cfg* c = nullptr)
     {
+        if (kind == Cmd::config)
+        {
+            // Only the newest config matters, so it never queues: it replaces whatever is waiting.
+            // Through the queue, a 65th edit while the audio thread was stopped (a host that loads
+            // state before it plays, a bypassed track) was dropped while configJson -- what the panel
+            // shows and the project saves -- already had it, so engine and panel disagreed.
+            if (c != nullptr)
+            {
+                const juce::SpinLock::ScopedLockType sl (configLock);
+                pendingConfig = *c;
+                configReady.store (true, std::memory_order_release);
+            }
+            return;
+        }
+
         const juce::SpinLock::ScopedLockType sl (pushLock);   // producers: message thread, state restore
         int s1, n1, s2, n2;
         commands.prepareToWrite (1, s1, n1, s2, n2);
         if (n1 + n2 == 0)
-            return;                              // (64 queued: the audio thread has stopped; drop)
-        auto& slot = commandSlots[(size_t) (n1 > 0 ? s1 : s2)];
-        slot.kind = kind;
-        if (c != nullptr)
-            slot.cfg = *c;
+            return;                              // (64 queued: the audio thread has stopped; a reset or panic
+                                                 //  from then has nothing to act on, so dropping it is safe)
+        commandSlots[(size_t) (n1 > 0 ? s1 : s2)].kind = kind;
         commands.finishedWrite (1);
     }
 
@@ -150,6 +163,25 @@ private:
 
     void applyCommands (flue::Sink& sink)
     {
+        // The newest config first, so a reset queued after an edit acts on the edited engine.
+        // Never wait for the lock: if a producer holds it, the config lands next block.
+        if (configReady.load (std::memory_order_acquire))
+        {
+            wind_cfg cfg;
+            bool have = false;
+            {
+                const juce::SpinLock::ScopedTryLockType tl (configLock);
+                if (tl.isLocked() && configReady.load (std::memory_order_relaxed))
+                {
+                    cfg = pendingConfig;
+                    configReady.store (false, std::memory_order_relaxed);
+                    have = true;
+                }
+            }
+            if (have)
+                engine.applyConfig (cfg);
+        }
+
         int s1, n1, s2, n2;
         commands.prepareToRead (commands.getNumReady(), s1, n1, s2, n2);
         auto apply = [&] (int start, int count)
@@ -159,7 +191,7 @@ private:
                 const auto& c = commandSlots[(size_t) i];
                 switch (c.kind)
                 {
-                    case Cmd::config: engine.applyConfig (c.cfg); break;
+                    case Cmd::config: break;     // never queued: see push()
                     case Cmd::reset: engine.reset (sink); break;
                     case Cmd::panic: engine.panic (sink); break;
                     case Cmd::resetFlubs: engine.resetFlubs(); break;
@@ -215,10 +247,15 @@ private:
     juce::MidiBuffer out;
     int lastBlockSize = 512;
 
-    struct Command { Cmd kind = Cmd::config; wind_cfg cfg {}; };
+    struct Command { Cmd kind = Cmd::reset; };
     std::array<Command, 64> commandSlots {};
     juce::AbstractFifo commands { 64 };
     juce::SpinLock pushLock;
+
+    // The latest config, waiting for the audio thread (see push and applyCommands).
+    wind_cfg pendingConfig {};
+    std::atomic<bool> configReady { false };
+    juce::SpinLock configLock;
 
     std::array<InEvent, ringSize> inRing {};
     juce::AbstractFifo inFifo { ringSize };
