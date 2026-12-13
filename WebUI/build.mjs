@@ -22,7 +22,7 @@ const suite = (() => {
   ].filter(Boolean).map((p) => resolve(p));
   const found = candidates.find((p) => existsSync(join(p, "examples/breath-router/src/plugin.ts")));
   if (!found) {
-    console.error("build.mjs: no music-suite checkout whose Breath Router has a plugin mode (src/plugin.ts). Tried:\n  "
+    console.error("build.mjs: no MTILT Suite checkout whose Breath Router has a plugin mode (src/plugin.ts). Tried:\n  "
       + candidates.join("\n  ") + "\nPass the path, or set MTILT_SUITE.");
     process.exit(1);
   }

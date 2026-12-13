@@ -1,6 +1,6 @@
 # Flue
 
-A breath controller's MIDI, cleaned up before the instrument hears it: the music-suite
+A breath controller's MIDI, cleaned up before the instrument hears it: the MTILT Suite
 **Breath Router** as a MIDI effect plugin (AU MIDI FX, VST3, CLAP, Standalone).
 
 Put Flue in front of a synth (Logic: the track's MIDI FX slot; Bitwig: a note FX before the
@@ -43,7 +43,7 @@ git clone --recurse-submodules https://github.com/Enkerli/Flue && cd Flue
 export CLAP_JUCE_PATH=~/Documents/Coding/clap-juce-extensions   # optional: shared checkout
 cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 10
 cmake --build build --target flue_check      # core tests + engine block/order checks
-node WebUI/build.mjs ../music-suite          # after the page changes (needs a checkout with src/plugin.ts)
+node WebUI/build.mjs ../mtilt-suite          # after the page changes (needs a checkout with src/plugin.ts)
 ```
 
 A desktop build installs into `~/Library/Audio/Plug-Ins/` (`-DENKERLI_INSTALL_PLUGINS=OFF` for
