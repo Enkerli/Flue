@@ -2,7 +2,7 @@
 // Build Flue's panel: the music-suite Breath Router page (examples/breath-router) as one self-contained
 // WebUI/index.html, for BinaryData.
 //
-//   node WebUI/build.mjs [path/to/music-suite]     (or set MUSIC_SUITE)
+//   node WebUI/build.mjs [path/to/the/suite]     (or set MTILT_SUITE; a sibling mtilt-suite or music-suite is found)
 //
 // The page's own build.mjs makes an ES-module page for browsers. A plugin WebView needs a classic script
 // (enkerli-juce TESTING.md: WKWebView under JUCE's resource scheme does not run inline modules), so this bundles
@@ -15,13 +15,15 @@ import { join, resolve } from "node:path";
 const suite = (() => {
   const candidates = [
     process.argv[2],
+    process.env.MTILT_SUITE,
     process.env.MUSIC_SUITE,
+    resolve(import.meta.dirname, "../../mtilt-suite"),
     resolve(import.meta.dirname, "../../music-suite"),
   ].filter(Boolean).map((p) => resolve(p));
   const found = candidates.find((p) => existsSync(join(p, "examples/breath-router/src/plugin.ts")));
   if (!found) {
     console.error("build.mjs: no music-suite checkout whose Breath Router has a plugin mode (src/plugin.ts). Tried:\n  "
-      + candidates.join("\n  ") + "\nPass the path, or set MUSIC_SUITE.");
+      + candidates.join("\n  ") + "\nPass the path, or set MTILT_SUITE.");
     process.exit(1);
   }
   return found;
