@@ -51,7 +51,7 @@ if(APPLE)
     target_sources(Flue PRIVATE enkerli-juce/src/FileExport.mm)
 endif()
 
-# The panel: the music-suite Breath Router page, bundled to one classic-script file by WebUI/build.mjs. The file is
+# The panel: the MTILT Suite Breath Router page, bundled to one classic-script file by WebUI/build.mjs. The file is
 # committed so the plugin builds without node; rebuild it after the page changes.
 juce_add_binary_data(FlueWebUI
     HEADER_NAME BinaryDataWebUI.h
