@@ -28,7 +28,7 @@ host session restores it.
 | Core | `core/wind.c`, `wind.h`, `port.h`, `wind_test.c` | The router's C port, copied from [mvane-yard](https://github.com/Enkerli/mvane-yard) `core/` (866cb92). The same stages and tests as the page's `router.ts`, so page, firmware and plugin behave alike. Portable C99, no allocation. |
 | Engine | `Source/FlueEngine.h` | The core on MIDI blocks, no JUCE: every event at its own sample time, frames rendered up to it first, output at the sample its time falls on and never before what already went out (an off can't overtake its own on). The frame grid starts on the clock, so where the host cuts blocks changes nothing. |
 | Plugin | `Source/FlueProcessor.h`, `FlueEditor.h`, `FlueConfig.h` | [enkerli-juce](https://github.com/Enkerli/enkerli-juce) MIDI-effect archetype. Lock-free queues both ways: config/reset/panic in, readouts out (what came in, every frame's value, counters) at 30 Hz to the page. |
-| Panel | `WebUI/index.html` from `WebUI/build.mjs` | music-suite `examples/breath-router` (its `src/plugin.ts` is the page's half of the bridge), bundled as a classic script and smoke-tested in a real WKWebView. Committed, so the plugin builds without node. |
+| Panel | `WebUI/index.html` from `WebUI/build.mjs` | mtilt-suite `examples/breath-router` (its `src/plugin.ts` is the page's half of the bridge), bundled as a classic script and smoke-tested in a real WKWebView. Committed, so the plugin builds without node. |
 
 The bridge, page side and plugin side:
 
