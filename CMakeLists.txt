@@ -43,6 +43,9 @@ enkerli_add_midi_effect_plugin(Flue
     PLUGIN_CODE  Flue
     VERSION      "${PROJECT_VERSION}"
     DESCRIPTION  "Breath controller MIDI, cleaned up: smoothed 14-bit breath, key delay, bite and lip bend"
+    # The app icon (standalone on Mac, the app on iPad): Assets/icon.svg, from mtilt-suite
+    # packages/ui/tools/make-icons.mjs, rendered with packages/ui/tools/render-icon.py.
+    ICON_BIG     "${CMAKE_CURRENT_SOURCE_DIR}/Assets/icon_1024.png"
 )
 
 target_sources(Flue PRIVATE Source/Plugin.cpp)
