@@ -78,8 +78,10 @@ GPL-3.0 ([LICENSE](LICENSE)). The core in `core/` is GPL-3.0-only because it
 was copied from [mvane yard](https://github.com/Enkerli/mvane-yard), whose code is
 GPL-3.0; the rest of this repository follows it.
 
-The plugin and app are built with JUCE 9, which is offered under the AGPLv3
-or the JUCE licence (JUCE 9 has no GPL option). A GPL-3.0 work can be combined
+The suite's installers now carry Flue's DPF build, from mtilt-suite's
+`plugins/flue-dpf`, which contains no JUCE. This repository's plugin and app
+are built with JUCE 9, which is offered under the AGPLv3 or the JUCE licence
+(JUCE 9 has no GPL option); the suite uses JUCE under the AGPLv3. A GPL-3.0 work can be combined
 with AGPLv3 code (section 13 of each licence), while the JUCE licence (its
 section 2.3) forbids combining JUCE with code under a licence that requires
 the combined work to be shared as source. So as long as Flue is GPL-3.0 and
